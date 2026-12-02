@@ -39,8 +39,8 @@ public class MemberHistoryFrame extends JFrame {
         JTable fineTable = new JTable(fineModel);
         Theme.styleTable(loanTable);
         Theme.styleTable(fineTable);
-        tabs.addTab("📖 Pinjaman Aktif & Riwayat", Theme.scroll(loanTable));
-        tabs.addTab("💰 Informasi Denda Keterlambatan", Theme.scroll(fineTable));
+        tabs.addTab("Pinjaman Aktif & Riwayat", Theme.scroll(loanTable));
+        tabs.addTab("Informasi Denda Keterlambatan", Theme.scroll(fineTable));
         add(tabs, BorderLayout.CENTER);
 
         loadData(user);

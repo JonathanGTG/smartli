@@ -22,15 +22,27 @@ final class UiKit {
      * Look and Feel (Windows LAF mengabaikan setBackground dan membuat teks putih tak terbaca).
      */
     static JButton accentButton(String text, Color bg) {
+        return accentButton(text, bg, null);
+    }
+
+    static JButton accentButton(String text, Color bg, Icon icon) {
         JButton b = new JButton(text) {
             @Override protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                Color c = !isEnabled() ? new Color(176, 176, 176)
-                        : getModel().isPressed() ? bg.darker().darker()
-                        : getModel().isRollover() ? bg.darker() : bg;
-                g2.setColor(c);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                int w = getWidth(), h = getHeight() - 3;   // 3 px terakhir untuk bayangan
+                boolean solid = bg.getAlpha() == 255;
+                Color base = !isEnabled() ? new Color(176, 184, 198)
+                        : getModel().isPressed() ? bg.darker()
+                        : getModel().isRollover() ? lighten(bg, 0.12f) : bg;
+                if (solid && isEnabled()) {
+                    g2.setColor(new Color(13, 31, 63, 48));
+                    g2.fillRoundRect(1, 3, w - 2, h, h, h);
+                }
+                g2.setPaint(new GradientPaint(0, 0, lighten(base, 0.14f), 0, h, base));
+                g2.fillRoundRect(0, 0, w, h, h, h);
+                g2.setColor(new Color(255, 255, 255, 70));
+                g2.drawRoundRect(0, 0, w - 1, h - 1, h, h);
                 g2.dispose();
                 super.paintComponent(g);
             }
@@ -43,9 +55,20 @@ final class UiKit {
         b.setRolloverEnabled(true);
         b.setForeground(Color.WHITE);
         b.setFont(Theme.font(Font.BOLD, 13f));
-        b.setBorder(BorderFactory.createEmptyBorder(9, 18, 9, 18));
+        b.setBorder(BorderFactory.createEmptyBorder(9, 20, 12, 20));
         b.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        if (icon != null) {
+            b.setIcon(icon);
+            b.setIconTextGap(8);
+        }
         return b;
+    }
+
+    private static Color lighten(Color c, float amount) {
+        int r = c.getRed() + Math.round((255 - c.getRed()) * amount);
+        int g = c.getGreen() + Math.round((255 - c.getGreen()) * amount);
+        int bl = c.getBlue() + Math.round((255 - c.getBlue()) * amount);
+        return new Color(r, g, bl, c.getAlpha());
     }
 
     static JButton button(String text, Runnable action) {

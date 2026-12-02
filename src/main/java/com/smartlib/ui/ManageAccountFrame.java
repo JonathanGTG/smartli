@@ -83,7 +83,7 @@ public class ManageAccountFrame extends JFrame {
         txtNim.setEditable(false);
 
         // Styling read-only fields
-        Color bgDisabled = new Color(245, 245, 245);
+        Color bgDisabled = Theme.ROW_ALT;
         txtUsername.setBackground(bgDisabled);
         txtRole.setBackground(bgDisabled);
         txtStatus.setBackground(bgDisabled);
@@ -129,7 +129,7 @@ public class ManageAccountFrame extends JFrame {
 
         JLabel hint = new JLabel("Password baru minimal 8 karakter.");
         hint.setFont(hint.getFont().deriveFont(Font.ITALIC, 11f));
-        hint.setForeground(Color.GRAY);
+        hint.setForeground(Theme.MUTED);
         gc.gridx = 1;
         gc.gridy = row++;
         form.add(hint, gc);

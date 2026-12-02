@@ -17,11 +17,11 @@ public class ReportTablePanel extends Theme.CardPanel {
     private final JTable table;
 
     public ReportTablePanel(String title, String[] columns) {
-        super(new BorderLayout(0, 0), 14);
+        super(new BorderLayout(0, 0), 22);
         JLabel heading = new JLabel(title);
-        heading.setFont(Theme.font(Font.BOLD, 14f));
+        heading.setFont(Theme.font(Font.BOLD, 15f));
         heading.setForeground(Theme.NAVY_800);
-        heading.setBorder(BorderFactory.createEmptyBorder(12, 16, 10, 16));
+        heading.setBorder(BorderFactory.createEmptyBorder(14, 18, 12, 18));
 
         model = new DefaultTableModel(columns, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
@@ -30,20 +30,17 @@ public class ReportTablePanel extends Theme.CardPanel {
         Theme.styleTable(table);
 
         // Rata kanan untuk kolom angka (kolom terakhir)
-        DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
-        rightRenderer.setHorizontalAlignment(SwingConstants.RIGHT);
-        rightRenderer.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
-        if (columns.length > 0) {
-            table.getColumnModel().getColumn(columns.length - 1).setCellRenderer(rightRenderer);
+        if (columns.length > 1) {
+            table.getColumnModel().getColumn(columns.length - 1).setCellRenderer(Theme.numberRenderer());
         }
 
         JScrollPane sp = new JScrollPane(table);
-        sp.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.LINE));
+        sp.setBorder(BorderFactory.createEmptyBorder());
         sp.getViewport().setBackground(Color.WHITE);
 
         JPanel inner = new JPanel(new BorderLayout());
         inner.setOpaque(false);
-        inner.setBorder(BorderFactory.createEmptyBorder(0, 6, 6, 6));
+        inner.setBorder(BorderFactory.createEmptyBorder(0, 4, 6, 4));
         inner.add(heading, BorderLayout.NORTH);
         inner.add(sp, BorderLayout.CENTER);
         add(inner, BorderLayout.CENTER);
@@ -53,6 +50,7 @@ public class ReportTablePanel extends Theme.CardPanel {
     public void setData(java.util.List<Object[]> rows) {
         model.setRowCount(0);
         rows.forEach(model::addRow);
+        Theme.fitColumns(table);
     }
 
     /** Menambah satu baris. */

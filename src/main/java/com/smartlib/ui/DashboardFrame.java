@@ -40,16 +40,16 @@ public class DashboardFrame extends JFrame {
     private final Integer memberId;
 
     private final StatCard cardMyLoans =
-            new StatCard("Pinjaman aktif", Theme.BLUE);
+            new StatCard("Pinjaman aktif", Theme.BLUE, Icons.Kind.LOAN);
 
     private final StatCard cardMyQueue =
-            new StatCard("Antrean aktif", Theme.GOLD);
+            new StatCard("Antrean aktif", Theme.GOLD, Icons.Kind.QUEUE);
 
     private final StatCard cardMyReady =
-            new StatCard("Buku siap diambil", Theme.SUCCESS);
+            new StatCard("Buku siap diambil", Theme.SUCCESS, Icons.Kind.BOOK);
 
     private final StatCard cardMyFines =
-            new StatCard("Denda belum dibayar", Theme.DANGER);
+            new StatCard("Denda belum dibayar", Theme.DANGER, Icons.Kind.FINE);
 
     private final ReportTablePanel myLoansTable =
             new ReportTablePanel(
@@ -59,16 +59,16 @@ public class DashboardFrame extends JFrame {
 
     // Statistik dashboard
     private final StatCard cardBooks =
-            new StatCard("Judul koleksi", Theme.NAVY_700);
+            new StatCard("Judul koleksi", Theme.NAVY_700, Icons.Kind.COLLECTION);
 
     private final StatCard cardMembers =
-            new StatCard("Anggota", Theme.BLUE);
+            new StatCard("Anggota", Theme.BLUE, Icons.Kind.USERS);
 
     private final StatCard cardLoans =
-            new StatCard("Pinjaman aktif", Theme.BLUE);
+            new StatCard("Pinjaman aktif", Theme.BLUE, Icons.Kind.LOAN);
 
     private final StatCard cardOverdue =
-            new StatCard("Terlambat", Theme.DANGER);
+            new StatCard("Terlambat", Theme.DANGER, Icons.Kind.QUEUE);
 
     // Tabel peminjaman terlambat
     private final ReportTablePanel overdueTable =
@@ -122,9 +122,9 @@ public class DashboardFrame extends JFrame {
 
         setContentPane(buildContent());
 
-        setSize(1100, 700);
+        setSize(1200, 760);
 
-        setMinimumSize(new Dimension(900, 600));
+        setMinimumSize(new Dimension(980, 640));
 
         setLocationRelativeTo(null);
 
@@ -140,336 +140,467 @@ public class DashboardFrame extends JFrame {
 
         JPanel root = new JPanel(new BorderLayout());
 
-        // Sidebar
-        JPanel sidebar = buildSidebar();
+        root.setBackground(Theme.BG);
 
-        // Area utama dashboard
-        JPanel mainContent = buildMainContent();
+        root.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        // Status bar bagian bawah
-        JPanel statusBar = buildStatusBar();
+        root.add(buildSidebar(), BorderLayout.WEST);
 
-        root.add(sidebar, BorderLayout.WEST);
-
-        root.add(mainContent, BorderLayout.CENTER);
-
-        root.add(statusBar, BorderLayout.SOUTH);
+        root.add(buildMainContent(), BorderLayout.CENTER);
 
         return root;
     }
 
 
     // =========================
-    // SIDEBAR
+    // SIDEBAR (panel navy melayang)
     // =========================
 
     private JPanel buildSidebar() {
 
-        JPanel sidebar = new JPanel();
-
-        sidebar.setLayout(new BorderLayout());
-
-        sidebar.setPreferredSize(new Dimension(230, 0));
-
-        sidebar.setBackground(Theme.NAVY_950);
-
-        sidebar.setBorder(
-                BorderFactory.createEmptyBorder(22, 14, 16, 14)
+        JPanel sidebar = new Theme.RaisedPanel(
+                new BorderLayout(), Theme.NAVY_800, Theme.NAVY_950, 28
         );
 
+        sidebar.setPreferredSize(new Dimension(262, 0));
 
-        // Bagian atas sidebar
-        JPanel header = new JPanel();
+        JPanel body = new JPanel(new BorderLayout(0, 8));
 
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        body.setOpaque(false);
 
-        header.setBackground(Theme.NAVY_950);
+        body.setBorder(BorderFactory.createEmptyBorder(20, 14, 14, 14));
 
-        JLabel title = new JLabel("📚 SmartLib");
+        body.add(buildBrand(), BorderLayout.NORTH);
 
-        title.setFont(Theme.font(Font.BOLD, 22f));
+        body.add(buildNavScroll(), BorderLayout.CENTER);
 
-        title.setForeground(Color.WHITE);
+        body.add(buildSidebarFooter(), BorderLayout.SOUTH);
 
-        title.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-
-        JLabel subtitle = new JLabel("Library Management System");
-
-        subtitle.setFont(new Font("SansSerif", Font.PLAIN, 11));
-
-        subtitle.setForeground(new Color(0x9FB2D3));
-
-        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-
-        header.add(title);
-
-        header.add(Box.createVerticalStrut(5));
-
-        header.add(subtitle);
-
-        header.add(Box.createVerticalStrut(10));
-
-        JLabel gold = new JLabel(" ");
-        gold.setOpaque(true);
-        gold.setBackground(Theme.GOLD);
-        gold.setPreferredSize(new Dimension(36, 3));
-        gold.setMaximumSize(new Dimension(36, 3));
-        gold.setAlignmentX(Component.LEFT_ALIGNMENT);
-        header.add(gold);
-        header.add(Box.createVerticalStrut(22));
-
-
-        // Panel menu
-        JPanel panel = new JPanel();
-
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-
-        panel.setBackground(Theme.NAVY_950);
-
-
-        // =========================
-        // MENU NAVIGASI
-        // =========================
-
-        addNavButton(
-                panel,
-                "🏠  Dashboard",
-                true,
-                () -> refresh()
-        );
-
-
-        addNavButton(
-                panel,
-                "📖  Katalog Buku",
-                user.hasPermission(Permission.VIEW_CATALOG),
-                () -> new CatalogFrame().setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "📋  Riwayat & Denda Saya",
-                user.hasPermission(Permission.VIEW_OWN_HISTORY),
-                () -> new MemberHistoryFrame(user).setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "📌  Status Antrean Saya",
-                user.hasPermission(Permission.REQUEST_QUEUE),
-                () -> new MemberQueueFrame(user).setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "📚  Kelola Koleksi",
-                user.hasPermission(Permission.MANAGE_COLLECTION),
-                () -> new BookManagementFrame().setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "🗂  Kategori & Penulis",
-                user.hasPermission(Permission.MANAGE_COLLECTION),
-                () -> new CategoryManagementFrame().setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "👤  Kelola Anggota",
-                user.hasPermission(Permission.MANAGE_MEMBERS),
-                () -> new MemberManagementFrame().setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "🔄  Peminjaman",
-                user.hasPermission(Permission.PROCESS_LOAN),
-                () -> new LoanFrame().setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "↩  Pengembalian",
-                user.hasPermission(Permission.PROCESS_RETURN),
-                () -> new ReturnFrame().setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "📌  Antrean Buku",
-                user.hasPermission(Permission.PROCESS_LOAN),
-                () -> new ReservationFrame().setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "💰  Denda Keterlambatan",
-                user.hasPermission(Permission.PROCESS_RETURN),
-                () -> new FineFrame().setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "📊  Laporan",
-                user.hasPermission(Permission.VIEW_REPORTS),
-                () -> new ReportFrame(user).setVisible(true)
-        );
-
-
-        addNavButton(
-                panel,
-                "👥  Kelola Pengguna",
-                user.hasPermission(Permission.MANAGE_USERS),
-                () -> new UserManagementFrame().setVisible(true)
-        );
-
-        addNavButton(
-                panel,
-                "⚙  Aturan Perpustakaan",
-                user.hasPermission(Permission.CHANGE_LOAN_RULES),
-                () -> new PolicyManagementFrame().setVisible(true)
-        );
-
-        addNavButton(
-                panel,
-                "🧾  Akun Saya",
-                user.hasPermission(Permission.VIEW_OWN_HISTORY),
-                () -> new ManageAccountFrame().setVisible(true)
-        );
-
-
-        // Scroll apabila menu terlalu banyak
-        JScrollPane scrollPane = new JScrollPane(panel);
-
-        scrollPane.setBorder(null);
-
-        scrollPane.setBackground(Theme.NAVY_950);
-
-        scrollPane.getViewport().setBackground(Theme.NAVY_950);
-
-        scrollPane.setHorizontalScrollBarPolicy(
-                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
-        );
-
-
-        // Tombol logout bagian bawah
-        JButton logoutButton = new JButton("🚪  Keluar");
-
-        styleNavButton(logoutButton);
-
-        logoutButton.addActionListener(e -> doLogout());
-
-
-        JPanel footer = new JPanel(new BorderLayout());
-
-        footer.setBackground(Theme.NAVY_950);
-
-        footer.add(logoutButton, BorderLayout.CENTER);
-
-
-        sidebar.add(header, BorderLayout.NORTH);
-
-        sidebar.add(scrollPane, BorderLayout.CENTER);
-
-        sidebar.add(footer, BorderLayout.SOUTH);
-
+        sidebar.add(body, BorderLayout.CENTER);
 
         return sidebar;
     }
 
 
-    // =========================
-    // METHOD UNTUK MEMBUAT
-    // TOMBOL NAVIGASI
-    // =========================
+    private JPanel buildBrand() {
 
-    private void addNavButton(
-            JPanel panel,
+        JPanel row = new JPanel(new BorderLayout(12, 0));
+
+        row.setOpaque(false);
+
+        row.setBorder(BorderFactory.createEmptyBorder(0, 6, 14, 6));
+
+        JPanel text = new JPanel();
+
+        text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
+
+        text.setOpaque(false);
+
+        JLabel title = new JLabel("SmartLib");
+
+        title.setFont(Theme.font(Font.BOLD, 21f));
+
+        title.setForeground(Color.WHITE);
+
+        JLabel subtitle = new JLabel("Library Management System");
+
+        subtitle.setFont(Theme.font(Font.PLAIN, 11f));
+
+        subtitle.setForeground(new Color(0x9FB2D3));
+
+        text.add(Box.createVerticalGlue());
+
+        text.add(title);
+
+        text.add(subtitle);
+
+        text.add(Box.createVerticalGlue());
+
+        row.add(new LogoMark(), BorderLayout.WEST);
+
+        row.add(text, BorderLayout.CENTER);
+
+        return row;
+    }
+
+
+    private JScrollPane buildNavScroll() {
+
+        JPanel list = new JPanel();
+
+        list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
+
+        list.setOpaque(false);
+
+        addNav(list, Icons.Kind.DASHBOARD, "Dashboard",
+                true, true, () -> refresh());
+
+        addNav(list, Icons.Kind.BOOK, "Katalog Buku",
+                user.hasPermission(Permission.VIEW_CATALOG),
+                false, () -> new CatalogFrame().setVisible(true));
+
+        addNav(list, Icons.Kind.HISTORY, "Riwayat & Denda Saya",
+                user.hasPermission(Permission.VIEW_OWN_HISTORY),
+                false, () -> new MemberHistoryFrame(user).setVisible(true));
+
+        addNav(list, Icons.Kind.QUEUE, "Status Antrean Saya",
+                user.hasPermission(Permission.REQUEST_QUEUE),
+                false, () -> new MemberQueueFrame(user).setVisible(true));
+
+        addNav(list, Icons.Kind.COLLECTION, "Kelola Koleksi",
+                user.hasPermission(Permission.MANAGE_COLLECTION),
+                false, () -> new BookManagementFrame().setVisible(true));
+
+        addNav(list, Icons.Kind.CATEGORY, "Kategori & Penulis",
+                user.hasPermission(Permission.MANAGE_COLLECTION),
+                false, () -> new CategoryManagementFrame().setVisible(true));
+
+        addNav(list, Icons.Kind.USER, "Kelola Anggota",
+                user.hasPermission(Permission.MANAGE_MEMBERS),
+                false, () -> new MemberManagementFrame().setVisible(true));
+
+        addNav(list, Icons.Kind.LOAN, "Peminjaman",
+                user.hasPermission(Permission.PROCESS_LOAN),
+                false, () -> new LoanFrame().setVisible(true));
+
+        addNav(list, Icons.Kind.RETURN, "Pengembalian",
+                user.hasPermission(Permission.PROCESS_RETURN),
+                false, () -> new ReturnFrame().setVisible(true));
+
+        addNav(list, Icons.Kind.QUEUE, "Antrean Buku",
+                user.hasPermission(Permission.PROCESS_LOAN),
+                false, () -> new ReservationFrame().setVisible(true));
+
+        addNav(list, Icons.Kind.FINE, "Denda Keterlambatan",
+                user.hasPermission(Permission.PROCESS_RETURN),
+                false, () -> new FineFrame().setVisible(true));
+
+        addNav(list, Icons.Kind.REPORT, "Laporan",
+                user.hasPermission(Permission.VIEW_REPORTS),
+                false, () -> new ReportFrame(user).setVisible(true));
+
+        addNav(list, Icons.Kind.USERS, "Kelola Pengguna",
+                user.hasPermission(Permission.MANAGE_USERS),
+                false, () -> new UserManagementFrame().setVisible(true));
+
+        addNav(list, Icons.Kind.SETTINGS, "Aturan Perpustakaan",
+                user.hasPermission(Permission.CHANGE_LOAN_RULES),
+                false, () -> new PolicyManagementFrame().setVisible(true));
+
+        addNav(list, Icons.Kind.ACCOUNT, "Akun Saya",
+                user.hasPermission(Permission.VIEW_OWN_HISTORY),
+                false, () -> new ManageAccountFrame().setVisible(true));
+
+        JScrollPane scroll = new JScrollPane(
+                list,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+
+        scroll.setOpaque(false);
+
+        scroll.getViewport().setOpaque(false);
+
+        scroll.setBorder(null);
+
+        scroll.setViewportBorder(null);
+
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+
+        return scroll;
+    }
+
+
+    private void addNav(
+            JPanel list,
+            Icons.Kind icon,
             String text,
             boolean allowed,
+            boolean active,
             Runnable action
     ) {
 
-        // Jika permission tidak tersedia,
-        // tombol tidak ditampilkan
+        // Jika permission tidak tersedia, menu tidak ditampilkan
         if (!allowed) {
             return;
         }
 
-        JButton button = new JButton(text);
-
-        styleNavButton(button);
+        NavButton button = new NavButton(icon, text, active);
 
         button.addActionListener(e -> action.run());
 
-        panel.add(button);
+        list.add(button);
 
-        panel.add(Box.createVerticalStrut(3));
+        list.add(Box.createVerticalStrut(2));
     }
 
 
-    // =========================
-    // STYLE TOMBOL SIDEBAR
-    // =========================
+    private JPanel buildSidebarFooter() {
 
-    private static final Color NAV_BG = Theme.NAVY_950;
-    private static final Color NAV_HOVER = Theme.NAVY_800;
-    private static final Color NAV_PRESSED = Theme.NAVY_700;
-    private static final Color NAV_ACTIVE = new Color(0x112A52);
+        JPanel footer = new JPanel();
 
-    private boolean firstNavStyled;
+        footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
 
-    private void styleNavButton(JButton button) {
+        footer.setOpaque(false);
 
-        // Tombol pertama (Dashboard) ditandai aktif dengan garis emas di kiri
-        final boolean active = !firstNavStyled && button.getText().contains("Dashboard");
-        if (active) firstNavStyled = true;
-        final Color rest = active ? NAV_ACTIVE : NAV_BG;
+        footer.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
 
-        // BasicButtonUI: supaya warna tombol dihormati di semua Look and Feel
-        button.setUI(new BasicButtonUI());
+        UserChip chip = new UserChip(
+                user.getFullName(), user.getRole().getLabel()
+        );
 
-        button.setFont(Theme.font(Font.PLAIN, 13f));
-        button.setForeground(active ? Color.WHITE : new Color(0xD3DDF0));
-        button.setBackground(rest);
-        button.setOpaque(true);
-        button.setRolloverEnabled(true);
-        button.setContentAreaFilled(true);
-        button.setBorderPainted(false);
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 4, 0, 0, active ? Theme.GOLD : rest),
-                BorderFactory.createEmptyBorder(11, 12, 11, 10)));
-        button.setHorizontalAlignment(SwingConstants.LEFT);
-        button.setAlignmentX(Component.LEFT_ALIGNMENT);
-        button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        chip.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // Efek hover & tekan
-        button.getModel().addChangeListener(e -> {
-            if (button.getModel().isPressed()) {
-                button.setBackground(NAV_PRESSED);
-            } else if (button.getModel().isRollover()) {
-                button.setBackground(NAV_HOVER);
-                button.setForeground(Color.WHITE);
-            } else {
-                button.setBackground(rest);
-                button.setForeground(active ? Color.WHITE : new Color(0xD3DDF0));
+        NavButton logout = new NavButton(Icons.Kind.LOGOUT, "Keluar", false);
+
+        logout.addActionListener(e -> doLogout());
+
+        footer.add(chip);
+
+        footer.add(Box.createVerticalStrut(6));
+
+        footer.add(logout);
+
+        return footer;
+    }
+
+
+    // Tombol menu sidebar: pil dengan ikon vektor, menggambar sendiri
+    private static final class NavButton extends JButton {
+
+        private final Icons.Kind kind;
+
+        private final boolean active;
+
+        NavButton(Icons.Kind kind, String text, boolean active) {
+
+            super(text);
+
+            this.kind = kind;
+
+            this.active = active;
+
+            setUI(new BasicButtonUI());
+
+            setContentAreaFilled(false);
+
+            setOpaque(false);
+
+            setBorderPainted(false);
+
+            setFocusPainted(false);
+
+            setRolloverEnabled(true);
+
+            setFont(Theme.font(Font.PLAIN, 13f));
+
+            setHorizontalAlignment(SwingConstants.LEFT);
+
+            setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+            setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            setPreferredSize(new Dimension(200, 38));
+
+            setMinimumSize(new Dimension(100, 38));
+
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_TEXT_ANTIALIASING,
+                    RenderingHints.VALUE_TEXT_ANTIALIAS_ON
+            );
+
+            int w = getWidth();
+
+            int h = getHeight();
+
+            boolean hover = getModel().isRollover();
+
+            boolean pressed = getModel().isPressed();
+
+            if (active) {
+
+                g2.setPaint(new GradientPaint(
+                        0, 0, new Color(0x2A5AA8), 0, h, Theme.NAVY_700
+                ));
+
+                g2.fillRoundRect(0, 0, w, h, 20, 20);
+
+                g2.setColor(new Color(255, 255, 255, 50));
+
+                g2.drawRoundRect(0, 0, w - 1, h - 1, 20, 20);
+
+            } else if (pressed || hover) {
+
+                g2.setColor(new Color(255, 255, 255, pressed ? 30 : 16));
+
+                g2.fillRoundRect(0, 0, w, h, 20, 20);
             }
-        });
+
+            Color fg = active || hover
+                    ? Color.WHITE
+                    : new Color(0xC9D7F0);
+
+            Icons.of(kind, 18, fg).paintIcon(this, g2, 16, (h - 18) / 2);
+
+            g2.setFont(active
+                    ? Theme.font(Font.BOLD, 13f)
+                    : Theme.font(Font.PLAIN, 13f));
+
+            g2.setColor(fg);
+
+            FontMetrics fm = g2.getFontMetrics();
+
+            int ty = (h - fm.getHeight()) / 2 + fm.getAscent();
+
+            g2.drawString(getText(), 46, ty);
+
+            g2.dispose();
+        }
+    }
+
+
+    // Logo kecil di sidebar: kotak emas dengan ikon buku
+    private static final class LogoMark extends JComponent {
+
+        LogoMark() {
+            setPreferredSize(new Dimension(42, 42));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setPaint(new GradientPaint(
+                    0, 0, new Color(0xFFD27A), 0, 42, Theme.GOLD
+            ));
+
+            g2.fillRoundRect(0, 0, 42, 42, 14, 14);
+
+            Icons.of(Icons.Kind.BOOK, 24, Theme.NAVY_900)
+                    .paintIcon(this, g2, 9, 9);
+
+            g2.dispose();
+        }
+    }
+
+
+    // Kartu pengguna di bawah sidebar: avatar inisial, nama, dan peran
+    private static final class UserChip extends JComponent {
+
+        private final String name;
+
+        private final String role;
+
+        UserChip(String name, String role) {
+
+            this.name = name == null ? "" : name;
+
+            this.role = role == null ? "" : role;
+
+            setPreferredSize(new Dimension(200, 54));
+
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 54));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_TEXT_ANTIALIASING,
+                    RenderingHints.VALUE_TEXT_ANTIALIAS_ON
+            );
+
+            int w = getWidth();
+
+            int h = getHeight();
+
+            g2.setColor(new Color(255, 255, 255, 20));
+
+            g2.fillRoundRect(0, 0, w, h, 20, 20);
+
+            // Avatar
+            g2.setPaint(new GradientPaint(
+                    0, 0, new Color(0xFFD27A), 0, h, Theme.GOLD
+            ));
+
+            g2.fillOval(10, (h - 34) / 2, 34, 34);
+
+            String initial = name.isBlank()
+                    ? "?"
+                    : name.trim().substring(0, 1).toUpperCase();
+
+            g2.setFont(Theme.font(Font.BOLD, 15f));
+
+            g2.setColor(Theme.NAVY_900);
+
+            FontMetrics fm = g2.getFontMetrics();
+
+            g2.drawString(
+                    initial,
+                    10 + (34 - fm.stringWidth(initial)) / 2,
+                    (h - 34) / 2 + (34 - fm.getHeight()) / 2 + fm.getAscent()
+            );
+
+            // Nama dan peran
+            int tx = 54;
+
+            int maxW = w - tx - 10;
+
+            g2.setFont(Theme.font(Font.BOLD, 13f));
+
+            g2.setColor(Color.WHITE);
+
+            g2.drawString(ellipsis(name, g2.getFontMetrics(), maxW), tx, h / 2 - 3);
+
+            g2.setFont(Theme.font(Font.PLAIN, 11f));
+
+            g2.setColor(new Color(0xA9BBDD));
+
+            g2.drawString(ellipsis(role, g2.getFontMetrics(), maxW), tx, h / 2 + 13);
+
+            g2.dispose();
+        }
+
+        private static String ellipsis(String text, FontMetrics fm, int maxWidth) {
+
+            if (fm.stringWidth(text) <= maxWidth) {
+                return text;
+            }
+
+            String t = text;
+
+            while (t.length() > 1 && fm.stringWidth(t + "...") > maxWidth) {
+                t = t.substring(0, t.length() - 1);
+            }
+
+            return t + "...";
+        }
     }
 
 
@@ -479,33 +610,104 @@ public class DashboardFrame extends JFrame {
 
     private JPanel buildMainContent() {
 
-        JPanel root = new JPanel(new BorderLayout(10, 10));
+        JPanel root = new JPanel(new BorderLayout(0, 4));
 
-        root.setBackground(Theme.BG);
+        root.setOpaque(false);
 
-        root.setBorder(
-                BorderFactory.createEmptyBorder(
-                        20, 22, 14, 22
-                )
-        );
+        root.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 0));
+
+        root.add(buildHero(), BorderLayout.NORTH);
 
 
-        // Header dashboard: banner gradasi navy
-        JPanel header = new Theme.HeroPanel(Theme.NAVY_900, Theme.NAVY_700, true);
+        // Jika user memiliki permission laporan
+        if (showSummary) {
 
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+            JPanel data = new JPanel(new BorderLayout(0, 4));
 
-        header.setBorder(BorderFactory.createEmptyBorder(22, 28, 22, 28));
+            data.setOpaque(false);
 
+            data.add(
+                    statsRow(cardBooks, cardMembers, cardLoans, cardOverdue),
+                    BorderLayout.NORTH
+            );
+
+            data.add(
+                    twoColumns(overdueTable, mostBorrowedTable, 0.62),
+                    BorderLayout.CENTER
+            );
+
+            root.add(data, BorderLayout.CENTER);
+
+        } else if (showMemberSummary) {
+
+            // Dashboard Anggota: ringkasan pribadi
+            JPanel data = new JPanel(new BorderLayout(0, 4));
+
+            data.setOpaque(false);
+
+            data.add(
+                    statsRow(cardMyLoans, cardMyQueue, cardMyReady, cardMyFines),
+                    BorderLayout.NORTH
+            );
+
+            data.add(myLoansTable, BorderLayout.CENTER);
+
+            root.add(data, BorderLayout.CENTER);
+
+        } else {
+
+            // Dashboard untuk user tanpa permission laporan
+            Theme.CardPanel card = new Theme.CardPanel(new BorderLayout());
+
+            JLabel hello = new JLabel(
+                    "<html><div style='padding:14px;color:#14305E;'>"
+                            + "<h2>Selamat datang di SmartLib!</h2>"
+                            + "<p>Silakan pilih menu pada sidebar "
+                            + "untuk mulai menggunakan sistem.</p>"
+                            + "</div></html>"
+            );
+
+            hello.setVerticalAlignment(SwingConstants.TOP);
+
+            card.add(hello, BorderLayout.CENTER);
+
+            JPanel wrap = new JPanel(new BorderLayout());
+
+            wrap.setOpaque(false);
+
+            wrap.add(card, BorderLayout.NORTH);
+
+            root.add(wrap, BorderLayout.CENTER);
+        }
+
+        return root;
+    }
+
+
+    // Kartu sambutan bergradasi navy dengan ilustrasi buku
+    private JPanel buildHero() {
+
+        Theme.HeroCard hero = new Theme.HeroCard(new BorderLayout(), 28);
+
+        hero.setPreferredSize(new Dimension(0, 172));
+
+        JPanel text = new JPanel();
+
+        text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
+
+        text.setOpaque(false);
+
+        text.setBorder(BorderFactory.createEmptyBorder(22, 30, 18, 260));
 
         JLabel welcome = new JLabel(
                 "Selamat datang, " + user.getFullName()
         );
 
-        welcome.setFont(Theme.font(Font.BOLD, 24f));
+        welcome.setFont(Theme.font(Font.BOLD, 26f));
 
         welcome.setForeground(Color.WHITE);
 
+        welcome.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel description = new JLabel(
                 user.getRole().getLabel()
@@ -516,229 +718,94 @@ public class DashboardFrame extends JFrame {
 
         description.setForeground(new Color(0xBFCDE8));
 
+        description.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        header.add(welcome);
+        text.add(Box.createVerticalGlue());
 
-        header.add(Box.createVerticalStrut(6));
+        text.add(welcome);
 
-        header.add(description);
+        text.add(Box.createVerticalStrut(6));
 
+        text.add(description);
 
-        JPanel headerWrap = new JPanel(new BorderLayout());
-        headerWrap.setOpaque(false);
-        headerWrap.setBorder(BorderFactory.createEmptyBorder(0, 0, 4, 0));
-        headerWrap.add(header, BorderLayout.CENTER);
+        text.add(Box.createVerticalStrut(16));
 
-        root.add(headerWrap, BorderLayout.NORTH);
-
-
-        // Jika user memiliki permission laporan
-        if (showSummary) {
-
-            JPanel dashboardData = new JPanel(
-                    new BorderLayout(10, 15)
-            );
-
-            dashboardData.setOpaque(false);
-
-
-            // =========================
-            // STATISTIK
-            // =========================
-
-            JPanel stats = new JPanel(
-                    new GridLayout(1, 4, 10, 10)
-            );
-
-            stats.setOpaque(false);
-
-            stats.add(cardBooks);
-
-            stats.add(cardMembers);
-
-            stats.add(cardLoans);
-
-            stats.add(cardOverdue);
-
-
-            // =========================
-            // TABEL
-            // =========================
-
-            JSplitPane tables = new JSplitPane(
-                    JSplitPane.HORIZONTAL_SPLIT,
-                    overdueTable,
-                    mostBorrowedTable
-            );
-
-            tables.setResizeWeight(0.6);
-
-            tables.setBorder(null);
-
-            tables.setPreferredSize(
-                    new Dimension(700, 350)
-            );
-
-
-            dashboardData.add(
-                    stats,
-                    BorderLayout.NORTH
-            );
-
-            dashboardData.add(
-                    tables,
-                    BorderLayout.CENTER
-            );
-
-
-            root.add(
-                    dashboardData,
-                    BorderLayout.CENTER
-            );
-
-        } else if (showMemberSummary) {
-
-            // Dashboard Anggota: ringkasan pribadi
-            JPanel memberData = new JPanel(
-                    new BorderLayout(10, 15)
-            );
-
-            memberData.setOpaque(false);
-
-
-            JPanel stats = new JPanel(
-                    new GridLayout(1, 4, 10, 10)
-            );
-
-            stats.setOpaque(false);
-
-            stats.add(cardMyLoans);
-
-            stats.add(cardMyQueue);
-
-            stats.add(cardMyReady);
-
-            stats.add(cardMyFines);
-
-
-            memberData.add(
-                    stats,
-                    BorderLayout.NORTH
-            );
-
-            memberData.add(
-                    myLoansTable,
-                    BorderLayout.CENTER
-            );
-
-
-            root.add(
-                    memberData,
-                    BorderLayout.CENTER
-            );
-
-        } else {
-
-            // Dashboard untuk user tanpa permission laporan
-            JLabel hello = new JLabel(
-                    "<html><div style='padding:10px;color:#14305E;'>"
-                            + "<h2>Selamat datang di SmartLib!</h2>"
-                            + "<p>Silakan pilih menu pada sidebar "
-                            + "untuk mulai menggunakan sistem.</p>"
-                            + "</div></html>"
-            );
-
-            hello.setVerticalAlignment(
-                    SwingConstants.TOP
-            );
-
-            root.add(
-                    hello,
-                    BorderLayout.CENTER
-            );
-        }
-
-
-        return root;
-    }
-
-
-    // =========================
-    // STATUS BAR
-    // =========================
-
-    private JPanel buildStatusBar() {
-
-        JPanel right = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT, 8, 4)
-        );
-
-        right.setOpaque(false);
-
-        right.add(lastLoaded);
-
-
-        // Tombol refresh statistik
         if (showSummary || showMemberSummary) {
 
-            JButton reload = UiKit.accentButton("🔄 Muat Ulang", Theme.NAVY_700);
-
-            reload.setBorder(BorderFactory.createEmptyBorder(5, 14, 5, 14));
+            JButton reload = UiKit.accentButton(
+                    "Muat Ulang",
+                    new Color(255, 255, 255, 46),
+                    Icons.of(Icons.Kind.REFRESH, 16, Color.WHITE)
+            );
 
             reload.addActionListener(e -> refresh());
 
-            right.add(reload);
+            lastLoaded.setFont(Theme.font(Font.PLAIN, 12f));
+
+            lastLoaded.setForeground(new Color(0xA9BBDD));
+
+            JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+
+            actions.setOpaque(false);
+
+            actions.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            actions.add(reload);
+
+            actions.add(lastLoaded);
+
+            text.add(actions);
         }
 
+        text.add(Box.createVerticalGlue());
 
-        // Informasi user login
-        JPanel row = new JPanel(
-                new BorderLayout()
-        );
+        hero.add(text, BorderLayout.CENTER);
 
-        row.setBorder(
-                BorderFactory.createEmptyBorder(
-                        5, 10, 5, 10
-                )
-        );
+        return hero;
+    }
 
-        row.add(
-                new JLabel(
-                        "Masuk sebagai "
-                                + user.getFullName()
-                                + " ("
-                                + user.getRole().getLabel()
-                                + ")"
-                ),
-                BorderLayout.WEST
-        );
 
-        row.add(
-                right,
-                BorderLayout.EAST
-        );
+    private JPanel statsRow(StatCard... cards) {
 
+        JPanel row = new JPanel(new GridLayout(1, cards.length, 0, 0));
 
         row.setOpaque(false);
 
-        JPanel bar = new JPanel(
-                new BorderLayout()
-        );
+        for (StatCard card : cards) {
+            row.add(card);
+        }
 
-        bar.setBackground(Color.WHITE);
-
-        bar.add(
-                new JSeparator(),
-                BorderLayout.NORTH
-        );
-
-        bar.add(
-                row,
-                BorderLayout.CENTER
-        );
+        return row;
+    }
 
 
-        return bar;
+    private JPanel twoColumns(JComponent left, JComponent right, double leftWeight) {
+
+        JPanel row = new JPanel(new GridBagLayout());
+
+        row.setOpaque(false);
+
+        GridBagConstraints gc = new GridBagConstraints();
+
+        gc.fill = GridBagConstraints.BOTH;
+
+        gc.weighty = 1;
+
+        gc.gridy = 0;
+
+        gc.gridx = 0;
+
+        gc.weightx = leftWeight;
+
+        row.add(left, gc);
+
+        gc.gridx = 1;
+
+        gc.weightx = 1 - leftWeight;
+
+        row.add(right, gc);
+
+        return row;
     }
 
 

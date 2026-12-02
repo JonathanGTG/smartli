@@ -57,16 +57,13 @@ public class MemberQueueFrame extends JFrame {
         header.add(title, BorderLayout.NORTH);
         header.add(sub, BorderLayout.SOUTH);
 
-        bannerPanel.setBackground(new Color(254, 243, 199));
+        bannerPanel.setBackground(new Color(0xE3EAF7));
         bannerPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(245, 158, 11), 1),
+                BorderFactory.createLineBorder(new Color(0xB5C6E6), 1),
                 BorderFactory.createEmptyBorder(10, 14, 10, 14)
         ));
-        JLabel iconLbl = new JLabel("🎉 ");
-        iconLbl.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 24));
         lblBannerText.setFont(lblBannerText.getFont().deriveFont(Font.BOLD, 12f));
-        lblBannerText.setForeground(new Color(146, 64, 14));
-        bannerPanel.add(iconLbl, BorderLayout.WEST);
+        lblBannerText.setForeground(Theme.NAVY_800);
         bannerPanel.add(lblBannerText, BorderLayout.CENTER);
         bannerPanel.setVisible(false);
 
@@ -75,10 +72,10 @@ public class MemberQueueFrame extends JFrame {
         topContainer.add(bannerPanel, BorderLayout.SOUTH);
 
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 12));
-        JButton btnRefresh = new JButton("⟳ Refresh");
+        JButton btnRefresh = new JButton("Refresh");
         btnRefresh.addActionListener(e -> loadQueueData());
 
-        JButton btnCancel = UiKit.accentButton("✕ Batalkan Antrean Terpilih", new Color(198, 40, 40));
+        JButton btnCancel = UiKit.accentButton("Batalkan Antrean Terpilih", new Color(198, 40, 40));
         btnCancel.addActionListener(e -> cancelSelectedQueue());
 
         bottom.add(btnRefresh);
@@ -129,7 +126,7 @@ public class MemberQueueFrame extends JFrame {
                     Timestamp expAt = rs.getTimestamp("expires_at");
                     int pos = rs.getInt("queue_pos");
 
-                    String posText = "WAITING".equalsIgnoreCase(status) ? "Urutan ke-" + pos : "⭐ Giliran Anda (Terdepan)";
+                    String posText = "WAITING".equalsIgnoreCase(status) ? "Urutan ke-" + pos : "Giliran Anda (Terdepan)";
                     String expText = expAt != null ? expAt.toLocalDateTime().format(fmt) + " WIB" : "Menunggu giliran";
 
                     if ("OFFERED".equalsIgnoreCase(status)) {

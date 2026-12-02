@@ -98,7 +98,7 @@ public class ReservationFrame extends JFrame {
             tfStaff.setText("Petugas (ID: 1)");
         }
         tfStaff.setEditable(false);
-        tfStaff.setBackground(new Color(240, 240, 240));
+        tfStaff.setBackground(Theme.ROW_ALT);
     }
 
     private void initLayout() {
@@ -140,7 +140,7 @@ public class ReservationFrame extends JFrame {
             tfSearch.setText("");
             sorter.setRowFilter(null);
         });
-        JButton btnRefresh = new JButton("⟳ Muat Ulang");
+        JButton btnRefresh = new JButton("Muat Ulang");
         btnRefresh.addActionListener(e -> loadAllData());
         tfSearch.addActionListener(e -> applyFilter());
 
@@ -177,13 +177,13 @@ public class ReservationFrame extends JFrame {
         bottomPanel.add(lblSelected, BorderLayout.NORTH);
 
         JPanel actionButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        JButton btnExpire = UiKit.accentButton("⏱ Proses Kedaluwarsa (>24 Jam)", new Color(117, 117, 117));
+        JButton btnExpire = UiKit.accentButton("Proses Kedaluwarsa (>24 Jam)", Theme.MUTED);
         btnExpire.addActionListener(e -> processExpired());
 
-        JButton btnCancel = UiKit.accentButton("✕ Batalkan Antrean Terpilih", new Color(198, 40, 40));
+        JButton btnCancel = UiKit.accentButton("Batalkan Antrean Terpilih", new Color(198, 40, 40));
         btnCancel.addActionListener(e -> cancelSelectedQueue());
 
-        JButton btnAccept = UiKit.accentButton("✓ Terima Penawaran & Pinjam", Theme.BLUE);
+        JButton btnAccept = UiKit.accentButton("Terima Penawaran & Pinjam", Theme.BLUE);
         btnAccept.addActionListener(e -> acceptSelectedOffer());
 
         actionButtons.add(btnExpire);
@@ -289,7 +289,7 @@ public class ReservationFrame extends JFrame {
                 int pos = rs.getInt("queue_pos");
 
                 String reqText = reqAt != null ? reqAt.toLocalDateTime().format(FMT) : "-";
-                String posText = "WAITING".equalsIgnoreCase(status) ? "Urutan ke-" + pos : "⭐ Siap Diambil";
+                String posText = "WAITING".equalsIgnoreCase(status) ? "Urutan ke-" + pos : "Siap Diambil";
                 String expText = expAt != null ? expAt.toLocalDateTime().format(FMT) + " WIB" : "Menunggu giliran";
 
                 activeRows.add(new ReservationRow(resId, memberId, memberDisplay, title, status));

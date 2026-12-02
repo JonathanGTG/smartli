@@ -70,7 +70,7 @@ final class BookDetailDialog {
         boolean canQueue = !hasAvailable && !hasReserved && hasBorrowed;
 
         if (canQueue) {
-            JButton btnQueue = UiKit.accentButton("📌 Ajukan Antrean", new Color(0xE65100));
+            JButton btnQueue = UiKit.accentButton("Ajukan Antrean", Theme.BLUE);
             btnQueue.addActionListener(e -> {
                 Optional<User> currentUser = AuthService.getInstance().getCurrentUser();
                 if (currentUser.isEmpty()) {
@@ -115,7 +115,7 @@ final class BookDetailDialog {
                 infoText = "Antrean tidak tersedia: eksemplar berstatus rusak/hilang.";
             }
             JLabel lblInfo = new JLabel(infoText);
-            lblInfo.setForeground(new Color(180, 60, 40));
+            lblInfo.setForeground(Theme.DANGER);
             lblInfo.setFont(lblInfo.getFont().deriveFont(Font.ITALIC, 12f));
             actionRow.add(lblInfo);
         }

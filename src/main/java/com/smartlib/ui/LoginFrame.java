@@ -58,7 +58,7 @@ public class LoginFrame extends JFrame {
         bar.setPreferredSize(new Dimension(48, 4));
         bar.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel tag = new JLabel("<html>Katalog, peminjaman, antrean, dan denda perpustakaan dalam satu aplikasi.</html>");
+        JLabel tag = new JLabel("<html>Katalog, peminjaman, antrean,<br>dan denda perpustakaan dalam<br>satu aplikasi.</html>");
         tag.setFont(Theme.font(Font.PLAIN, 14f));
         tag.setForeground(new Color(0xC9D6EE));
         tag.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -74,7 +74,7 @@ public class LoginFrame extends JFrame {
     /** Sisi kanan: form masuk. */
     private JPanel buildFormSide() {
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(Color.WHITE);
+        panel.setBackground(Theme.CARD);
         panel.setBorder(BorderFactory.createEmptyBorder(24, 48, 24, 48));
         GridBagConstraints gc = new GridBagConstraints();
         gc.gridx = 0;

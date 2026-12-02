@@ -57,7 +57,7 @@ public class LoanFrame extends JFrame {
             currentStaffId = 1;
         }
         tfStaffName.setEditable(false);
-        tfStaffName.setBackground(new Color(240, 240, 240));
+        tfStaffName.setBackground(Theme.ROW_ALT);
 
         LocalDate today = LocalDate.now();
         LocalDate due = today.plusDays(LoanService.getLoanPeriodDays());
@@ -75,12 +75,12 @@ public class LoanFrame extends JFrame {
         addRow(form, c, 2, "Pilih Buku Tersedia *:", cbCopy);
         addRow(form, c, 3, "Ketentuan Jatuh Tempo:", lblDueDate);
 
-        JButton btnBorrow = UiKit.accentButton("✓ Proses Peminjaman Buku", Theme.NAVY_700);
+        JButton btnBorrow = UiKit.accentButton("Proses Peminjaman Buku", Theme.NAVY_700);
         btnBorrow.setFont(btnBorrow.getFont().deriveFont(Font.BOLD, 13f));
         btnBorrow.setPreferredSize(new Dimension(220, 38));
         btnBorrow.addActionListener(e -> borrowBook());
 
-        JButton btnRefresh = new JButton("⟳ Refresh Data");
+        JButton btnRefresh = new JButton("Refresh Data");
         btnRefresh.setPreferredSize(new Dimension(130, 38));
         btnRefresh.addActionListener(e -> loadData());
 
