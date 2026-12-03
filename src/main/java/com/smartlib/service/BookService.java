@@ -4,6 +4,7 @@ import com.smartlib.dao.AuthorDAO;
 import com.smartlib.dao.BookDAO;
 import com.smartlib.dao.CategoryDAO;
 import com.smartlib.enums.ItemStatus;
+import com.smartlib.exception.DataAccessException;
 import com.smartlib.model.Author;
 import com.smartlib.model.Book;
 import com.smartlib.model.BookCopy;
@@ -12,6 +13,7 @@ import com.smartlib.model.BookStockSummary;
 import com.smartlib.model.Category;
 import com.smartlib.model.Permission;
 
+import java.sql.SQLException;
 import java.time.Year;
 import java.util.List;
 import java.util.Optional;
@@ -35,16 +37,23 @@ public class BookService {
     private final BookDAO bookDAO;
     private final CategoryDAO categoryDAO;
     private final AuthorDAO authorDAO;
+    private final ReservationService reservationService;
 
     public BookService() {
-        this(AuthService.getInstance(), new BookDAO(), new CategoryDAO(), new AuthorDAO());
+        this(AuthService.getInstance(), new BookDAO(), new CategoryDAO(), new AuthorDAO(), new ReservationService());
     }
 
     public BookService(AuthService authService, BookDAO bookDAO, CategoryDAO categoryDAO, AuthorDAO authorDAO) {
+        this(authService, bookDAO, categoryDAO, authorDAO, new ReservationService());
+    }
+
+    public BookService(AuthService authService, BookDAO bookDAO, CategoryDAO categoryDAO,
+                       AuthorDAO authorDAO, ReservationService reservationService) {
         this.authService = authService;
         this.bookDAO = bookDAO;
         this.categoryDAO = categoryDAO;
         this.authorDAO = authorDAO;
+        this.reservationService = reservationService;
     }
 
     // =====================================================================
@@ -188,7 +197,14 @@ public class BookService {
             throw new IllegalArgumentException("Eksemplar baru hanya boleh berstatus Tersedia, Rusak, atau Hilang.");
         if (bookDAO.barcodeExists(copy.getBarcode(), 0))
             throw new IllegalStateException("Barcode " + copy.getBarcode() + " sudah dipakai eksemplar lain.");
-        return bookDAO.insertCopy(copy);
+        BookCopy saved = bookDAO.insertCopy(copy);
+        if (saved.getStatus() == ItemStatus.AVAILABLE) {
+            Long offeredResId = offerCopyToWaitingQueue(bookId, saved.getId());
+            if (offeredResId != null) {
+                saved.setStatus(ItemStatus.RESERVED);
+            }
+        }
+        return saved;
     }
 
     public void updateCopy(int copyId, String barcode, ItemStatus status, String shelfLocation) {
@@ -207,6 +223,17 @@ public class BookService {
         if (bookDAO.barcodeExists(updated.getBarcode(), copyId))
             throw new IllegalStateException("Barcode " + updated.getBarcode() + " sudah dipakai eksemplar lain.");
         bookDAO.updateCopy(updated);
+        if (existing.getStatus() != ItemStatus.AVAILABLE && updated.getStatus() == ItemStatus.AVAILABLE) {
+            offerCopyToWaitingQueue(existing.getItemId(), copyId);
+        }
+    }
+
+    private Long offerCopyToWaitingQueue(int itemId, int copyId) {
+        try {
+            return reservationService.offerAvailableCopyIfWaiting(itemId, copyId);
+        } catch (SQLException e) {
+            throw new DataAccessException("Eksemplar tersimpan, tetapi gagal menawarkan ke antrean.", e);
+        }
     }
 
     public void deleteCopy(int copyId) {

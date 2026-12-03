@@ -56,7 +56,7 @@ public class ReturnFrame extends JFrame {
             tfSearch.setText("");
             sorter.setRowFilter(null);
         });
-        JButton btnRefresh = new JButton("Muat Ulang");
+        JButton btnRefresh = new JButton("⟳ Muat Ulang");
         btnRefresh.addActionListener(e -> loadActiveLoans());
 
         topPanel.add(btnSearch);
@@ -71,7 +71,7 @@ public class ReturnFrame extends JFrame {
         lblSelected.setFont(lblSelected.getFont().deriveFont(Font.BOLD, 12f));
         bottomPanel.add(lblSelected, BorderLayout.CENTER);
 
-        JButton btnProcess = UiKit.accentButton("Proses Pengembalian Buku", Theme.NAVY_700);
+        JButton btnProcess = UiKit.accentButton("↩ Proses Pengembalian Buku", Theme.NAVY_700);
         btnProcess.setFont(btnProcess.getFont().deriveFont(Font.BOLD, 13f));
         btnProcess.setPreferredSize(new Dimension(250, 40));
         btnProcess.addActionListener(e -> processReturn());
@@ -138,9 +138,9 @@ public class ReturnFrame extends JFrame {
                 String status;
                 if (overdueDays > 0) {
                     long fineEst = (long) overdueDays * LoanService.getDailyFineRate().longValue();
-                    status = "Terlambat " + overdueDays + " hari (Denda Rp " + fineEst + ")";
+                    status = "⚠️ Terlambat " + overdueDays + " hari (Denda Rp " + fineEst + ")";
                 } else {
-                    status = "Tepat Waktu (Bebas Denda)";
+                    status = "✓ Tepat Waktu (Bebas Denda)";
                 }
 
                 tableModel.addRow(new Object[]{loanItemId, barcode, title, borrower, borrowDate, dueDate, status});
@@ -178,10 +178,10 @@ public class ReturnFrame extends JFrame {
             msg.append("Nominal Denda       : ").append(amount).append("\n");
 
             if (receipt.copyReservedForNextMember()) {
-                msg.append("\nINFO ANTREAN:\nEksemplar langsung dialihkan dan ditawarkan kepada antrean FIFO berikutnya (ID Antrean: ")
+                msg.append("\nINFO ANTREAN:\nBuku langsung dialihkan dan ditawarkan kepada pengantre berikutnya (ID Antrean: ")
                         .append(receipt.nextReservationId()).append(").");
             } else {
-                msg.append("\nTidak ada antrean untuk buku ini. Eksemplar kembali berstatus AVAILABLE.");
+                msg.append("\nTidak ada antrean untuk buku ini. Buku kembali tersedia.");
             }
 
             JOptionPane.showMessageDialog(this, msg.toString(), "Sukses", JOptionPane.INFORMATION_MESSAGE);

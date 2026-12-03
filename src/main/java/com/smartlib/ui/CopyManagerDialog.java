@@ -79,8 +79,8 @@ class CopyManagerDialog extends JDialog {
                         tfShelf.getText()))) {
             reload();
             if (added[0] != null && added[0].getStatus() == ItemStatus.RESERVED) {
-                UiKit.info(this, "Eksemplar baru berhasil ditambahkan dan langsung dialokasikan "
-                        + "(Dicadangkan / RESERVED) untuk anggota pada antrean FIFO terdepan (batas 24 jam).");
+                UiKit.info(this, "Eksemplar baru berhasil ditambahkan dan langsung dicadangkan "
+                        + "untuk pengantre terdepan (batas pengambilan 24 jam).");
             }
         }
     }
@@ -100,8 +100,8 @@ class CopyManagerDialog extends JDialog {
             boolean offered = copies.stream()
                     .anyMatch(c -> c.getId() == copy.getId() && c.getStatus() == ItemStatus.RESERVED);
             if (cbStatus.getSelectedItem() == ItemStatus.AVAILABLE && offered) {
-                UiKit.info(this, "Eksemplar yang kini tersedia langsung dialokasikan "
-                        + "(Dicadangkan / RESERVED) untuk anggota pada antrean FIFO terdepan (batas 24 jam).");
+                UiKit.info(this, "Eksemplar yang kini tersedia langsung dicadangkan "
+                        + "untuk pengantre terdepan (batas pengambilan 24 jam).");
             }
         }
     }

@@ -108,6 +108,48 @@ public final class LoanDAO {
         }
     }
 
+    public static boolean hasOverdueLoan(Connection connection, long memberId) throws SQLException {
+        String sql = """
+                SELECT EXISTS(
+                    SELECT 1
+                    FROM loans l
+                    JOIN loan_items li ON li.loan_id = l.id
+                    WHERE l.member_id = ?
+                      AND li.status = 'BORROWED'
+                      AND li.due_date < CURDATE()
+                )
+                """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setLong(1, memberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getBoolean(1);
+            }
+        }
+    }
+
+    public static boolean hasActiveLoanForItem(Connection connection, long memberId, long itemId) throws SQLException {
+        String sql = """
+                SELECT EXISTS(
+                    SELECT 1
+                    FROM loans l
+                    JOIN loan_items li ON li.loan_id = l.id
+                    JOIN item_copies c ON c.id = li.copy_id
+                    WHERE l.member_id = ?
+                      AND c.item_id = ?
+                      AND li.status = 'BORROWED'
+                )
+                """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setLong(1, memberId);
+            ps.setLong(2, itemId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getBoolean(1);
+            }
+        }
+    }
+
     public static CopyData lockCopy(Connection connection, long copyId) throws SQLException {
         String sql = """
                 SELECT c.id AS copy_id, c.item_id, c.status AS availability_status, i.title

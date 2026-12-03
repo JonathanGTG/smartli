@@ -87,7 +87,7 @@ final class BookDetailDialog {
                     return;
                 }
                 int confirm = JOptionPane.showConfirmDialog(dialog,
-                        "Buku saat ini sedang habis dipinjam.\nApakah Anda ingin masuk ke dalam antrean (FIFO) untuk judul:\n\""
+                        "Buku saat ini sedang habis dipinjam.\nApakah Anda ingin masuk ke dalam antrean untuk judul:\n\""
                                 + b.getTitle() + "\"?",
                         "Konfirmasi Antrean", JOptionPane.YES_NO_OPTION);
                 if (confirm == JOptionPane.YES_OPTION) {

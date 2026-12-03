@@ -21,8 +21,8 @@ public class PolicyManagementFrame extends JFrame {
     private final JSpinner spLoanDays = new JSpinner(new SpinnerNumberModel(LoanService.getLoanPeriodDays(), 1, 30, 1));
     private final JTextField tfFineRate = new JTextField(String.valueOf(LoanService.getDailyFineRate()), 12);
     private final JComboBox<String> cbPolicyStrategy = new JComboBox<>(new String[]{
-            "Denda Harian Langsung (Daily Fine Policy)",
-            "Masa Tenggang 2 Hari Bebas Denda (Grace Period Policy)"
+            "Denda Harian Langsung",
+            "Masa Tenggang 2 Hari Bebas Denda"
     });
 
     public PolicyManagementFrame() {
@@ -35,6 +35,9 @@ public class PolicyManagementFrame extends JFrame {
         setSize(520, 340);
         setLocationRelativeTo(null);
 
+        cbPolicyStrategy.setSelectedIndex(
+                LoanService.getFinePolicy() instanceof GracePeriodFinePolicy ? 1 : 0);
+
         JPanel form = new JPanel(new GridBagLayout());
         form.setBorder(BorderFactory.createEmptyBorder(20, 24, 15, 24));
         GridBagConstraints c = new GridBagConstraints();
@@ -44,7 +47,7 @@ public class PolicyManagementFrame extends JFrame {
         addRow(form, c, 0, "Batas Maksimal Buku Dipinjam:", spMaxBooks);
         addRow(form, c, 1, "Masa Peminjaman Buku (Hari):", spLoanDays);
         addRow(form, c, 2, "Tarif Denda Keterlambatan (Rp/Hari):", tfFineRate);
-        addRow(form, c, 3, "Strategi Perhitungan Denda:", cbPolicyStrategy);
+        addRow(form, c, 3, "Aturan Perhitungan Denda:", cbPolicyStrategy);
 
         JButton btnSave = UiKit.accentButton("Simpan Kebijakan Baru", Theme.NAVY_700);
         btnSave.addActionListener(e -> savePolicy());
@@ -90,7 +93,7 @@ public class PolicyManagementFrame extends JFrame {
                             + "• Batas Maksimal Pinjam : " + maxBooks + " Eksemplar\n"
                             + "• Masa Peminjaman       : " + loanDays + " Hari\n"
                             + "• Tarif Denda/Hari       : Rp " + fineRate + "\n"
-                            + "• Strategi Denda         : " + cbPolicyStrategy.getSelectedItem(),
+                            + "• Aturan Denda           : " + cbPolicyStrategy.getSelectedItem(),
                     "Pengaturan Disimpan", JOptionPane.INFORMATION_MESSAGE);
             dispose();
         } catch (NumberFormatException ex) {

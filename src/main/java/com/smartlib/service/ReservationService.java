@@ -24,12 +24,24 @@ public class ReservationService {
             try {
                 LoanDAO.MemberData member = LoanDAO.lockAndValidateMember(connection, memberId);
                 if (!member.active()) throw new BusinessRuleException(member.message());
+                if (LoanDAO.hasOverdueLoan(connection, memberId)) {
+                    throw new BusinessRuleException(
+                            "Anggota masih memiliki buku yang melewati jatuh tempo. Kembalikan buku terlambat terlebih dahulu sebelum mengajukan antrean.");
+                }
+                if (LoanDAO.hasUnpaidFine(connection, memberId)) {
+                    throw new BusinessRuleException(
+                            "Anggota masih memiliki denda yang belum dibayar sehingga tidak dapat mengajukan antrean.");
+                }
+                if (LoanDAO.hasActiveLoanForItem(connection, memberId, itemId)) {
+                    throw new BusinessRuleException(
+                            "Anggota sedang meminjam judul buku ini sehingga tidak dapat mengajukan antrean untuk judul yang sama.");
+                }
                 if (ReservationDAO.hasAvailableCopy(connection, itemId)) {
                     throw new BusinessRuleException("Buku masih tersedia. Silakan ajukan peminjaman langsung.");
                 }
                 if (ReservationDAO.hasReservedCopy(connection, itemId)) {
                     throw new BusinessRuleException(
-                            "Buku sedang dalam status Dicadangkan (RESERVED) sehingga tidak dapat diajukan antrean.");
+                            "Buku sedang dalam status Dicadangkan sehingga tidak dapat diajukan antrean.");
                 }
                 if (!ReservationDAO.hasBorrowedCopy(connection, itemId)) {
                     throw new BusinessRuleException(
@@ -95,7 +107,7 @@ public class ReservationService {
      * ditawarkan kepada anggota WAITING berikutnya.
      */
     public int processExpiredOffers() throws SQLException {
-        AuthService.getInstance().requirePermission(Permission.PROCESS_LOAN);
+        requireQueueAccess();
         try (Connection connection = DatabaseConnection.getConnection()) {
             connection.setAutoCommit(false);
             try {
@@ -117,6 +129,26 @@ public class ReservationService {
                 rollback(connection, ex);
                 if (ex instanceof SQLException sqle) throw sqle;
                 throw new SQLException("Gagal memproses penawaran antrean yang kedaluwarsa.", ex);
+            }
+        }
+    }
+
+    /**
+     * Dipanggil saat eksemplar baru ditambahkan dengan status AVAILABLE atau
+     * eksemplar rusak/hilang diperbaiki kembali menjadi AVAILABLE.
+     */
+    public Long offerAvailableCopyIfWaiting(long itemId, long copyId) throws SQLException {
+        AuthService.getInstance().requirePermission(Permission.MANAGE_COLLECTION);
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                ReservationDAO.OfferData offer = ReservationDAO.offerNext(connection, itemId, copyId);
+                connection.commit();
+                return offer == null ? null : offer.reservationId();
+            } catch (Exception ex) {
+                rollback(connection, ex);
+                if (ex instanceof SQLException sqle) throw sqle;
+                throw new SQLException("Gagal menawarkan eksemplar tersedia ke antrean.", ex);
             }
         }
     }

@@ -118,8 +118,12 @@ public class LoanService {
         if (!member.active()) throw new BusinessRuleException(member.message());
 
         int activeLoans = LoanDAO.countActiveLoans(connection, memberId);
-        if (activeLoans >= MAX_ACTIVE_BOOKS) {
-            throw new BusinessRuleException("Batas peminjaman tercapai. Maksimal " + MAX_ACTIVE_BOOKS + " eksemplar aktif.");
+        if (activeLoans >= maxActiveBooks) {
+            throw new BusinessRuleException("Batas peminjaman tercapai. Maksimal " + maxActiveBooks + " eksemplar aktif.");
+        }
+        if (LoanDAO.hasOverdueLoan(connection, memberId)) {
+            throw new BusinessRuleException(
+                    "Anggota masih memiliki buku yang melewati jatuh tempo. Kembalikan buku terlambat terlebih dahulu sebelum meminjam lagi.");
         }
         if (LoanDAO.hasUnpaidFine(connection, memberId)) {
             throw new BusinessRuleException("Anggota masih memiliki denda yang belum dibayar.");
@@ -127,16 +131,20 @@ public class LoanService {
 
         LoanDAO.CopyData copy = LoanDAO.lockCopy(connection, copyId);
         if (copy == null) throw new BusinessRuleException("Eksemplar buku tidak ditemukan.");
+        if (LoanDAO.hasActiveLoanForItem(connection, memberId, copy.itemId())) {
+            throw new BusinessRuleException(
+                    "Anggota sedang meminjam judul buku \"" + copy.title() + "\". Maksimal 1 eksemplar per judul buku pada waktu yang sama.");
+        }
         if (!expectedCopyStatus.equalsIgnoreCase(copy.status())) {
             throw new BusinessRuleException("Eksemplar tidak tersedia untuk dipinjam. Status saat ini: " + copy.status());
         }
         if ("AVAILABLE".equalsIgnoreCase(expectedCopyStatus)
                 && ReservationDAO.hasWaitingReservation(connection, copy.itemId())) {
-            throw new BusinessRuleException("Masih ada anggota dalam antrean untuk buku ini. Pemrosesan harus mengikuti urutan FIFO.");
+            throw new BusinessRuleException("Masih ada anggota dalam antrean untuk buku ini. Pemrosesan harus mengikuti urutan antrean.");
         }
 
         LocalDate borrowedDate = LocalDate.now();
-        LocalDate dueDate = borrowedDate.plusDays(LOAN_PERIOD_DAYS);
+        LocalDate dueDate = borrowedDate.plusDays(loanPeriodDays);
         long loanId = LoanDAO.insertLoan(connection, memberId, processedByUserId);
         long loanItemId = LoanDAO.insertLoanItem(connection, loanId, copyId, dueDate);
         if (!LoanDAO.changeCopyStatus(connection, copyId, expectedCopyStatus, "BORROWED")) {

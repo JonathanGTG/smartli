@@ -77,7 +77,7 @@ public class ReservationFrame extends JFrame {
     private long currentStaffId = 1;
 
     public ReservationFrame() {
-        super("SmartLib — Kelola Antrean Buku (FIFO)");
+        super("SmartLib — Kelola Antrean Buku");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setSize(980, 580);
         setMinimumSize(new Dimension(860, 500));
@@ -166,7 +166,7 @@ public class ReservationFrame extends JFrame {
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createEmptyBorder(0, 12, 0, 12),
-                BorderFactory.createTitledBorder("Daftar Antrean Aktif (WAITING & OFFERED)")
+                BorderFactory.createTitledBorder("Daftar Antrean Aktif")
         ));
 
         // ===== PANEL BAWAH: INFO TERPILIH & TOMBOL AKSI =====
@@ -206,6 +206,10 @@ public class ReservationFrame extends JFrame {
     }
 
     private void loadAllData() {
+        try {
+            reservationService.processExpiredOffers();
+        } catch (Exception ignored) {
+        }
         loadDropdowns();
         loadActiveReservations();
     }

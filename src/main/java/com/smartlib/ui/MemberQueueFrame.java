@@ -53,7 +53,7 @@ public class MemberQueueFrame extends JFrame {
         header.setBorder(BorderFactory.createEmptyBorder(14, 16, 10, 16));
         JLabel title = new JLabel("Daftar Antrean Peminjaman Buku Saya");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 16f));
-        JLabel sub = new JLabel("Urutan antrean diatur secara First In, First Out (FIFO). Buku ditahan 24 jam saat siap.");
+        JLabel sub = new JLabel("Buku yang sudah siap diambil akan ditahan selama 24 jam.");
         header.add(title, BorderLayout.NORTH);
         header.add(sub, BorderLayout.SOUTH);
 
@@ -98,6 +98,10 @@ public class MemberQueueFrame extends JFrame {
 
     private void loadQueueData() {
         if (currentMember == null) return;
+        try {
+            reservationService.processExpiredOffers();
+        } catch (Exception ignored) {
+        }
         tableModel.setRowCount(0);
         bannerPanel.setVisible(false);
 
@@ -161,7 +165,7 @@ public class MemberQueueFrame extends JFrame {
 
         if ("OFFERED".equalsIgnoreCase(status)) {
             JOptionPane.showMessageDialog(this,
-                    "Antrean untuk buku \"" + title + "\" sudah berstatus DITAWARKAN (OFFERED).\n"
+                    "Antrean untuk buku \"" + title + "\" sudah berstatus siap diambil.\n"
                             + "Buku sudah disiapkan di meja sirkulasi. Silakan hubungi petugas jika ingin melepaskannya.",
                     "Tidak Dapat Dibatalkan Mandiri", JOptionPane.INFORMATION_MESSAGE);
             return;
