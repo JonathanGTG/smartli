@@ -12,13 +12,13 @@ Proyek ini disusun untuk memenuhi Tugas Besar mata kuliah **Pemrograman Berorien
 - **Dosen Pengampu:** Umaya Ramadhani Putri Nasution, S.TI., M.Kom.
 - **Program Studi:** Teknologi Informasi — Fakultas Ilmu Komputer dan Teknologi Informasi, Universitas Sumatera Utara (2026)
 
-| No | Nama Lengkap | NIM | GitHub / Kontributor |
-|:--:|---|:--:|---|
-| 1 | **Royceyana Yosephine Silaban** | `251402042` | `Royceyana` |
-| 2 | **Jonathan Mulianta Brema Ginting Suka** | `251402057` | `JonathanGTG` |
-| 3 | **Deby Yasmin Nabila** | `251402060` | `abcdeby` |
-| 4 | **Novita Barti Br Barus** | `251402115` | `novtbrtiii` |
-| 5 | **Morris Vincent Abbiel Situmorang** | `251402139` | `morris` |
+| No | Nama Lengkap | NIM | Peran | GitHub / Kontributor |
+|:--:|---|:--:|---|---|
+| 1 | **Royceyana Yosephine Silaban** | `251402042` | Anggota Tim | `Royceyana` |
+| 2 | **Jonathan Mulianta Brema Ginting Suka** | `251402057` | **Project Manager** | `JonathanGTG` |
+| 3 | **Deby Yasmin Nabila** | `251402060` | Anggota Tim | `abcdeby` |
+| 4 | **Novita Barti Br Barus** | `251402115` | Anggota Tim | `novtbrtiii` |
+| 5 | **Morris Vincent Abbiel Situmorang** | `251402139` | Anggota Tim | `morris` |
 
 ---
 
@@ -51,8 +51,8 @@ Pengembangan sistem dibagi ke dalam modul fungsional dan lapisan arsitektur sehi
 
 ---
 
-### 2. Jonathan Mulianta Brema Ginting Suka (`251402057`)
-**Fokus Bagian:** Arsitektur Proyek & Koneksi Basis Data, Logika Transaksi Sirkulasi (Peminjaman, Pengembalian, Antrean FIFO & Kebijakan Denda), Registrasi Mandiri & Kelola Profil, serta Integrasi Sistem.
+### 2. Jonathan Mulianta Brema Ginting Suka (`251402057`) — *Project Manager*
+**Fokus Bagian:** Manajemen Proyek & Koordinasi Repositori Git (*Code Review* & Integrasi Branch), Arsitektur Proyek & Koneksi Basis Data, Logika Transaksi Sirkulasi (Peminjaman, Pengembalian, Antrean FIFO & Kebijakan Denda), serta Registrasi Mandiri & Kelola Profil.
 - **Konfigurasi & Entry Point:**
   - `pom.xml`, `src/main/java/com/smartlib/app/Main.java`
   - `src/main/java/com/smartlib/config/DatabaseConnection.java` & `DatabaseTest.java`
