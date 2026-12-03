@@ -52,7 +52,7 @@ Pengembangan sistem dibagi ke dalam modul fungsional dan lapisan arsitektur sehi
 ---
 
 ### 2. Jonathan Mulianta Brema Ginting Suka (`251402057`) — *Project Manager*
-**Fokus Bagian:** Manajemen Proyek & Koordinasi Repositori Git (*Code Review* & Integrasi Branch), Arsitektur Proyek & Koneksi Basis Data, Logika Transaksi Sirkulasi (Peminjaman, Pengembalian, Antrean FIFO & Kebijakan Denda), serta Registrasi Mandiri & Kelola Profil.
+**Fokus Bagian:** Mengkoordinasi pekerjaan kelompok, Manajemen Proyek & Koordinasi Repositori Git (*Code Review* & Integrasi Branch), Arsitektur Proyek & Koneksi Basis Data, Logika Transaksi Sirkulasi (Peminjaman, Pengembalian, Antrean FIFO & Kebijakan Denda), serta Registrasi Mandiri & Kelola Profil.
 - **Konfigurasi & Entry Point:**
   - `pom.xml`, `src/main/java/com/smartlib/app/Main.java`
   - `src/main/java/com/smartlib/config/DatabaseConnection.java` & `DatabaseTest.java`
